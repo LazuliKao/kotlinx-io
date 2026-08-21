@@ -7,13 +7,14 @@ import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 
 plugins {
     id("kotlinx-io-publish") apply false
-    id("kotlinx-io-dokka")
     alias(libs.plugins.kover)
 }
 
 allprojects {
     properties["DeployVersion"]?.let { version = it }
     repositories {
+        maven("https://mirrors.tencent.com/nexus/repository/maven-tencent")
+        maven("https://mirrors.tencent.com/nexus/repository/maven-public")
         mavenCentral()
     }
 }
@@ -21,11 +22,6 @@ allprojects {
 dependencies {
     kover(project(":kotlinx-io-core"))
     kover(project(":kotlinx-io-bytestring"))
-    kover(project(":kotlinx-io-okio"))
-
-    dokka(project(":kotlinx-io-bytestring"))
-    dokka(project(":kotlinx-io-core"))
-    dokka(project(":kotlinx-io-okio"))
 }
 
 kover {

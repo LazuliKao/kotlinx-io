@@ -3,19 +3,5 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the LICENCE file.
  */
 
-import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+// ABI validation disabled for KuiklyBase KBA target build
 
-plugins {
-    kotlin("multiplatform")
-}
-
-kotlin {
-    @OptIn(ExperimentalAbiValidation::class)
-    abiValidation {
-        enabled = true
-    }
-}
-
-tasks.check {
-    dependsOn(tasks.checkLegacyAbi)
-}

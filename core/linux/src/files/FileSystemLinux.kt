@@ -9,8 +9,15 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.cstr
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.toKString
-import platform.posix.__xpg_basename
-import platform.posix.dirname
+public fun __xpg_basename(path: String): String {
+    if (path.isEmpty()) return ""
+    var cleanPath = path
+    while (cleanPath.isNotEmpty() && (cleanPath.endsWith('/') || cleanPath.endsWith('\\'))) {
+        cleanPath = cleanPath.dropLast(1)
+    }
+    val lastSeparator = maxOf(cleanPath.lastIndexOf('/'), cleanPath.lastIndexOf('\\'))
+    return if (lastSeparator == -1) cleanPath else cleanPath.substring(lastSeparator + 1)
+}
 
 @OptIn(ExperimentalForeignApi::class)
 internal actual fun dirnameImpl(path: String): String {
@@ -22,11 +29,9 @@ internal actual fun dirnameImpl(path: String): String {
     }
 }
 
-@OptIn(ExperimentalForeignApi::class)
 internal actual fun basenameImpl(path: String): String {
-    memScoped {
-        return __xpg_basename(path.cstr.ptr)?.toKString() ?: ""
-    }
+    return __xpg_basename(path)
 }
 
 internal actual fun isAbsoluteImpl(path: String): Boolean = path.startsWith('/')
+

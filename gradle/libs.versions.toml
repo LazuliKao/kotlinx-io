@@ -1,14 +1,15 @@
 [versions]
-kotlin = "2.3.0"
+kotlin = "2.0.21-KBA-013"
 java = "8"
 multi-release-toolchain = "17"
-dokka = "2.2.0-Beta"
-kover = "0.9.3"
-benchmark = "0.4.14"
+dokka = "1.9.20"
+kover = "0.8.2"
+benchmark = "0.4.11"
 jmh = "1.37"
-coroutines = "1.10.2"
-animalsniffer = "2.0.1"
-okio = "3.10.2"
+coroutines = "1.8.0-KBA-001"
+animalsniffer = "1.7.1"
+okio = "3.9.10-KBA-001"
+
 
 [libraries]
 

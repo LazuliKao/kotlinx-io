@@ -6,7 +6,6 @@
 import kotlinx.io.build.configureJava9ModuleInfoCompilation
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
 import kotlin.jvm.optionals.getOrNull
@@ -20,9 +19,14 @@ plugins {
 kotlin {
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     compilerOptions {
-        allWarningsAsErrors = true
+        allWarningsAsErrors = false
         freeCompilerArgs.add("-Xexpect-actual-classes")
-        freeCompilerArgs.add("-Xreturn-value-checker=full")
+        optIn.addAll(
+            "kotlin.io.encoding.ExperimentalEncodingApi",
+            "kotlin.ExperimentalStdlibApi",
+            "kotlin.contracts.ExperimentalContracts",
+            "kotlinx.cinterop.ExperimentalForeignApi"
+        )
     }
 
     val versionCatalog: VersionCatalog = project.extensions.getByType<VersionCatalogsExtension>().named("libs")
@@ -35,9 +39,6 @@ kotlin {
     jvm {
         testRuns["test"].executionTask.configure {
             useJUnitPlatform()
-        }
-        compilerOptions {
-            jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
         }
 
         val mrjToolchain = versionCatalog.findVersion("multi.release.toolchain").getOrNull()?.requiredVersion
@@ -53,26 +54,6 @@ kotlin {
             moduleName = project.name.replace("-", "."),
             toolchainVersion = JavaLanguageVersion.of(mrjToolchain)
         )
-    }
-
-    js {
-        browser {
-            testTask {
-                filter.setExcludePatterns("*SmokeFileTest*")
-            }
-        }
-    }
-
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        nodejs()
-        //  Disabled because we can't exclude some tests: https://youtrack.jetbrains.com/issue/KT-58291
-        // browser()
-    }
-
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmWasi {
-        nodejs()
     }
 
     nativeTargets()
@@ -93,26 +74,14 @@ kotlin {
         common {
             group("native") {
                 group("nativeNonApple") {
-                    group("mingw")
                     group("unix") {
-                        group("linux")
-                        group("androidNative")
+                        group("ohos")
                     }
                 }
 
                 group("nativeNonAndroid") {
-                    group("apple")
-                    group("mingw")
-                    group("linux")
+                    group("ohos")
                 }
-            }
-            group("nodeFilesystemShared") {
-                withJs()
-                withWasmJs()
-            }
-            group("wasm") {
-                withWasmJs()
-                withWasmWasi()
             }
         }
     }
@@ -165,38 +134,7 @@ fun KotlinSourceSet.configureSourceSet() {
 }
 
 private fun KotlinMultiplatformExtension.nativeTargets() {
-    val configureAllTargets = project.findProperty("kotlinx.io.okio.compat.targets")?.toString()?.toBoolean() != true
-
-    iosX64()
-    iosArm64()
-    iosSimulatorArm64()
-
-    tvosX64()
-    tvosArm64()
-    tvosSimulatorArm64()
-
-    watchosArm32()
-    watchosArm64()
-    watchosX64()
-    watchosSimulatorArm64()
-    watchosDeviceArm64()
-
-    if (configureAllTargets) {
-        androidNativeArm32()
-        androidNativeArm64()
-        androidNativeX64()
-        androidNativeX86()
-    }
-
-    linuxX64()
-    linuxArm64()
-    if (configureAllTargets) {
-        @Suppress("DEPRECATION") // https://github.com/Kotlin/kotlinx-io/issues/303
-        linuxArm32Hfp()
-    }
-
-    macosX64()
-    macosArm64()
-
-    mingwX64()
+    ohosArm64()
 }
+
+
